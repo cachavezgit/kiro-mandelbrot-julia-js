@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ColorMapper Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            background: #1a1a1a;
+            color: #fff;
+        }
+        .gradient-bar {
+            width: 100%;
+            height: 100px;
+            margin: 20px 0;
+            display: flex;
+        }
+        .color-strip {
+            flex: 1;
+            height: 100%;
+        }
+        h1 {
+            margin-bottom: 10px;
+        }
+        .info {
+            margin: 10px 0;
+            font-size: 14px;
+            color: #aaa;
+        }
+    </style>
+</head>
+<body>
+    <h1>ColorMapper Gradient Test</h1>
+    <div class="info">Gradient: Blue → White → Red (256 iterations)</div>
+    <div id="gradient-container"></div>
+    
+    <div class="info" style="margin-top: 30px;">Test Results:</div>
+    <div id="test-results"></div>
+    
+    <script src="ColorMapper.js"></script>
+    <script>
+        // Create ColorMapper instance
+        const colorMapper = new ColorMapper(['#0000FF', '#FFFFFF', '#FF0000'], 256);
+        
+        // Create gradient visualization
+        const container = document.getElementById('gradient-container');
+        const gradientBar = document.createElement('div');
+        gradientBar.className = 'gradient-bar';
+        
+        // Generate 256 color strips
+        for (let i = 0; i < 256; i++) {
+            const color = colorMapper.getColor(i);
+            const strip = document.createElement('div');
+            strip.className = 'color-strip';
+            strip.style.backgroundColor = `rgb(${color.r}, ${color.g}, ${color.b})`;
+            gradientBar.appendChild(strip);
+        }
+        
+        container.appendChild(gradientBar);
+        
+        // Run tests and display results
+        const results = document.getElementById('test-results');
+        
+        function addResult(test, passed) {
+            const div = document.createElement('div');
+            div.style.color = passed ? '#0f0' : '#f00';
+            div.textContent = `${passed ? '✓' : '✗'} ${test}`;
+            results.appendChild(div);
+        }
+        
+        // Test 1: Black color for maxIterations
+        const blackColor = colorMapper.getColor(256);
+        addResult('Returns black for maxIterations', 
+            blackColor.r === 0 && blackColor.g === 0 && blackColor.b === 0);
+        
+        // Test 2: RGB values in valid range
+        let allInRange = true;
+        for (let i = 0; i < 256; i++) {
+            const color = colorMapper.getColor(i);
+            if (color.r < 0 || color.r > 255 || 
+                color.g < 0 || color.g > 255 || 
+                color.b < 0 || color.b > 255) {
+                allInRange = false;
+                break;
+            }
+        }
+        addResult('All RGB values in range [0, 255]', allInRange);
+        
+        // Test 3: Determinism
+        const c1 = colorMapper.getColor(128);
+        const c2 = colorMapper.getColor(128);
+        const c3 = colorMapper.getColor(128);
+        addResult('Deterministic color output', 
+            c1.r === c2.r && c1.g === c2.g && c1.b === c2.b &&
+            c2.r === c3.r && c2.g === c3.g && c2.b === c3.b);
+        
+        // Test 4: At least 3 distinct colors
+        const color0 = colorMapper.getColor(0);
+        const color128 = colorMapper.getColor(128);
+        const color255 = colorMapper.getColor(255);
+        const distinct = !(color0.r === color128.r && color0.g === color128.g && color0.b === color128.b) &&
+                        !(color128.r === color255.r && color128.g === color255.g && color128.b === color255.b) &&
+                        !(color0.r === color255.r && color0.g === color255.g && color0.b === color255.b);
+        addResult('At least 3 distinct colors in gradient', distinct);
+        
+        // Test 5: Gradient interpolation
+        const startColor = colorMapper.getColor(0);
+        const endColor = colorMapper.getColor(255);
+        addResult('Start color is blue-ish', startColor.b > 200 && startColor.r < 50);
+        addResult('End color is red-ish', endColor.r > 200 && endColor.b < 50);
+        
+        console.log('ColorMapper test complete');
+    </script>
+</body>
+</html>

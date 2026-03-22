@@ -1,0 +1,23 @@
+{
+  "name": "mandelbrot-julia-visualizer",
+  "version": "1.0.0",
+  "description": "Interactive Mandelbrot and Julia set visualizer",
+  "main": "main.js",
+  "type": "module",
+  "scripts": {
+    "test": "node --experimental-vm-modules node_modules/.bin/jest",
+    "test:watch": "node --experimental-vm-modules node_modules/.bin/jest --watch"
+  },
+  "keywords": ["fractal", "mandelbrot", "julia", "visualization"],
+  "author": "",
+  "license": "MIT",
+  "devDependencies": {
+    "jest": "^29.7.0"
+  },
+  "jest": {
+    "testEnvironment": "node",
+    "collectCoverage": false,
+    "testMatch": ["**/*.test.js"],
+    "transform": {}
+  }
+}
